@@ -160,7 +160,7 @@ export default {
           name: '云手机',
           icon: ICONS.phone,
           desc: '云端安卓实例，多开群控、调试即开即用，不占用本地设备。',
-          feats: ['标准版 2 核 2G 起', '单项最多购买 3 台', '独立 IP']
+          feats: ['标准版 2 核 2G 起', '台数按需增加', '独立 IP']
         },
         {
           code: 'desktop',

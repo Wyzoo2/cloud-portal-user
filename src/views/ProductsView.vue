@@ -159,16 +159,13 @@
         <div class="dlg-row">
           <span class="dlg-k">数量</span>
           <span class="dlg-v">
-            <el-input-number v-model="qty" :min="1" :max="maxQty" size="small" />
+            <el-input-number v-model="qty" :min="1" :precision="0" :step="1" size="small" />
           </span>
         </div>
         <div class="dlg-row total">
           <span class="dlg-k">合计</span>
           <AmountText :cents="totalCents" size="lg" strong />
         </div>
-        <p v-if="current.product_code === 'phone'" class="dlg-tip warn">
-          云手机单项最多购买 3 台
-        </p>
         <p class="dlg-tip">
           价格由后端按当前价重算，以订单为准；提交后将从钱包余额扣费，开通是异步的。
         </p>
@@ -295,17 +292,6 @@ export default {
     lineFilterLabel() {
       const hit = this.tabs.find(t => t.value === this.productCode)
       return hit ? hit.label : '全部'
-    },
-    // 单项数量上限：默认 1~10；云手机最多 3；有库存时不超过库存
-    maxQty() {
-      const p = this.current
-      if (!p) return 1
-      let m = p.product_code === 'phone' ? 3 : 10
-      const stock = Number(p.stock)
-      if (p.stock !== null && p.stock !== undefined && p.stock !== '' && !Number.isNaN(stock)) {
-        m = Math.min(m, Math.max(1, stock))
-      }
-      return m
     },
     // 下单弹窗的合计（整数分，全程不经过浮点）
     // 注意语义差别：商品目录 /shop/products 的 price_cents 是「单价」，
@@ -479,7 +465,7 @@ export default {
       this.submitting = true
       try {
         const order = await api.createOrder([
-          { product_code: p.product_code, sku_id: p.sku_id, quantity: this.qty }
+          { product_code: p.product_code, sku_id: p.sku_id, quantity: Math.max(1, Math.floor(Number(this.qty) || 1)) }
         ])
         this.dialogVisible = false
         ElMessage.success(`下单成功，订单号 ${order.order_no}`)
